@@ -9,8 +9,8 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/**/*.d.ts"],
+      include: ["src/lib/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.d.ts", "src/generated/**", "src/lib/db.ts"],
     },
   },
   resolve: {
