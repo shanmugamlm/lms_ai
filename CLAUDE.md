@@ -72,7 +72,9 @@ src/
 
 ## MCP Integration
 - GitHub MCP server configured in `.mcp.json`
-- Used to fetch PR diff content when webhook fires
+- Uses `@modelcontextprotocol/server-github` with `GITHUB_TOKEN` env var
+- Enables fetching PR file diffs when webhook fires (production use)
+- In development, diff content is passed directly in the webhook payload
 
 ## Commands
 - `npm run dev` — start dev server
