@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHmac } from "crypto";
 import { z } from "zod/v4";
 import { prisma } from "@/lib/db";
 import { analyzeDiff } from "@/lib/analysis";
@@ -19,10 +20,16 @@ const webhookSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  const body = await req.text();
 
-  const parsed = webhookSchema.safeParse(body);
+  let payload;
+  try {
+    payload = JSON.parse(body);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = webhookSchema.safeParse(payload);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues }, { status: 400 });
   }
@@ -32,6 +39,15 @@ export async function POST(req: NextRequest) {
   const repo = await prisma.repository.findUnique({ where: { name: repository.full_name } });
   if (!repo) {
     return NextResponse.json({ error: "Repository not configured" }, { status: 404 });
+  }
+
+  // Verify webhook signature if present
+  const signature = req.headers.get("x-hub-signature-256");
+  if (signature) {
+    const expected = "sha256=" + createHmac("sha256", repo.webhookSecret).update(body).digest("hex");
+    if (signature !== expected) {
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    }
   }
 
   const findings = analyzeDiff(files ?? []);

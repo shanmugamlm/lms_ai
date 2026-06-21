@@ -16,7 +16,7 @@ export default function RepositoriesPage() {
 
   async function fetchRepos() {
     setLoading(true);
-    const res = await fetch("/api/repositories", { headers: { "x-api-key": "dev-api-key-12345" } });
+    const res = await fetch("/api/repositories", { headers: { "x-api-key": process.env.NEXT_PUBLIC_API_KEY ?? "" } });
     if (res.ok) setRepos(await res.json());
     setLoading(false);
   }

@@ -15,7 +15,7 @@ export default function AddRepoForm({ onAdd }: { onAdd: () => void }) {
 
     const res = await fetch("/api/repositories", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": "dev-api-key-12345" },
+      headers: { "Content-Type": "application/json", "x-api-key": process.env.NEXT_PUBLIC_API_KEY ?? "" },
       body: JSON.stringify({ name, webhookSecret: secret }),
     });
 
