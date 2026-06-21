@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Repository {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  webhookSecret String
+  createdAt     DateTime @default(now())
+  reviews       Review[]
+}
+
+model Review {
+  id        String    @id @default(cuid())
+  repoId    String
+  prNumber  Int
+  prTitle   String
+  status    String    @default("completed")
+  createdAt DateTime  @default(now())
+  repo      Repository @relation(fields: [repoId], references: [id])
+  findings  Finding[]
+}
+
+model Finding {
+  id       String @id @default(cuid())
+  reviewId String
+  file     String
+  line     Int
+  severity String
+  category String
+  message  String
+  review   Review @relation(fields: [reviewId], references: [id])
+}
